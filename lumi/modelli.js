@@ -48,8 +48,8 @@ end
 
 const SQUADRA = {
 "main.lua": lua(`
--- main.lua · sottogruppo MESSAGGIO
--- Principio: prima il messaggio. Tutto il resto lo serve.
+-- main.lua · lo stato e il giro del gioco
+-- Principio: prima il messaggio, che è di tutta la squadra. Il resto lo serve.
 --
 -- Il nostro messaggio (nel gioco non si legge mai!):
 --   Quello che ti calma subito non è quello che ti fa stare bene.
@@ -90,7 +90,7 @@ function love.draw()
 end
 `),
 "meccaniche.lua": lua(`
--- meccaniche.lua · sottogruppo MECCANICHE
+-- meccaniche.lua · le regole e i numeri di MECCANICHE
 -- Principio: fai giocare, non mostrare. Chi gioca capisce facendo.
 --
 -- Frecce: Ale cammina. Spazio: usa quello che ha davanti.
@@ -154,7 +154,7 @@ function meccaniche.aggiorna(dt)
 end
 `),
 "storia.lua": lua(`
--- storia.lua · sottogruppo NARRATIVA
+-- storia.lua · le frasi di NARRATIVA
 -- Principio: mostra, non dire. Date un motivo per giocare,
 -- e non scrivete mai il messaggio: chi gioca lo deve trovare.
 
@@ -210,7 +210,7 @@ function storia.disegna()
 end
 `),
 "mondo.lua": lua(`
--- mondo.lua · sottogruppo MONDO (sprite e animazioni)
+-- mondo.lua · i disegni di GRAFICA (sprite e animazioni)
 -- Principio: il mondo rivela lo stato. Niente numeri, niente barre:
 -- se Ale sta male si vede dalla luce, dalla pianta, dalla finestra.
 
@@ -282,7 +282,7 @@ function mondo.disegna()
 end
 `),
 "suono.lua": lua(`
--- suono.lua · sottogruppo SUONO
+-- suono.lua · le musiche e gli effetti di MUSICA
 -- Principio: il suono porta l'emozione. L'orecchio si accorge
 -- che qualcosa è cambiato prima dell'occhio.
 
@@ -308,5 +308,5 @@ end
 `),
 "ale.png": sprite(Arte.ALE), "pianta.png": sprite(Arte.PIANTA), "musica.wav": musica(Arte.allegra), "pop.wav": effetto("pop"), "toc.wav": effetto("toc"), "apre.wav": effetto("moneta") };
 
-return { vuoto: { nome: "Pagina vuota", cosa: "Solo un main.lua", file: VUOTO }, cammina: { nome: "Ale cammina", cosa: "Uno sprite, un'animazione, una musica", file: CAMMINA }, squadra: { nome: "La stanza", cosa: "Un gioco intero, un file per sottogruppo", file: SQUADRA } };
+return { vuoto: { nome: "Pagina vuota", cosa: "Solo un main.lua", file: VUOTO }, cammina: { nome: "Ale cammina", cosa: "Uno sprite, un'animazione, una musica", file: CAMMINA }, squadra: { nome: "La stanza", cosa: "Un gioco intero, un file per ogni parte", file: SQUADRA } };
 })();

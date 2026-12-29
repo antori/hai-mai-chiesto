@@ -86,7 +86,6 @@ end
 function love.draw()
   mondo.disegna()
   storia.disegna()
-  if aiuto and stato.finito then aiuto.numeri() end   -- i numeri utili, alla fine
 end
 `),
 "meccaniche.lua": lua(`

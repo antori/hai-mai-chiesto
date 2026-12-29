@@ -403,13 +403,7 @@ end
 
 local function drawEnd()
   local f = m:ending()
-  -- Box di aiuto: fisso, non modificabile da design.lua.
-  local help = "Se questa storia ti somiglia, parlane con qualcuno di cui ti fidi.\n"
-    .. "Telefono Azzurro 19696 · gratis, anche in chat\n"
-    .. "Telefono Verde AIDS e IST 800 861061 · anonimo\n"
-    .. "Emergenze 112"
-  local hh = textHeight(help, 12, W - 48) + 16
-  local hy = 640 - 74 - hh
+  local basso = 640 - 74   -- sotto c'è il pulsante «Gioca ancora»
   local titolo, testo, msg = m:fill(f.titolo), m:fill(f.testo), m:fill(d.messaggio)
   local parts = {}
   for _, g in ipairs(d.grandezze) do
@@ -425,11 +419,11 @@ local function drawEnd()
     return 22 + textHeight(ask, s - 1, W - 48) + 8 + 38 + 10
   end
   local size = 14
-  for _, s in ipairs({ 14, 13, 12, 11 }) do   -- il testo si rimpicciolisce finché tutto sta sopra il box di aiuto
+  for _, s in ipairs({ 14, 13, 12, 11 }) do   -- il testo si rimpicciolisce finché tutto sta sopra il pulsante
     size = s
     local need = 44 + textHeight(titolo, 24, W - 40) + 10 + textHeight(testo, s, W - 44) + 12
       + (stats ~= "" and (textHeight(stats, s - 2, W - 44) + 12) or 0) + panelH(s) + 8
-    if need <= hy then break end
+    if need <= basso then break end
   end
   local y = 26
   text("FINALE", 11, 0, y, W, "center", C.dim)
@@ -450,8 +444,6 @@ local function drawEnd()
       button("Scopri il messaggio", 24, y + 22 + ah + 8, W - 48, 38, function() revealed = true end, { accent = C.truth })
     end
   end
-  rect(12, hy, W - 24, hh, C.persona, 0.14, 12)
-  text(help, 12, 24, hy + 8, W - 48, "left", C.text)
   button("Gioca ancora", 60, 640 - 62, W - 120, 46, function() newGame(); screen = "inizio" end, { color = C.buttonHi })
 end
 

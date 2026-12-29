@@ -31,6 +31,3 @@ Struttura del kit
    lib/loader.lua  legge design.lua, controlla i nomi, traduce gli errori in italiano
    design.lua      IL FILE DEI GRUPPI (qui: l'esempio svolto «L'hai mai chiesto?»)
    vuoto.lua       il punto di partenza di un gioco nuovo: copiatelo su design.lua
-
-Il riquadro con i numeri di aiuto nella schermata finale è nel motore
-(main.lua, funzione drawEnd) e non si cambia da design.lua.

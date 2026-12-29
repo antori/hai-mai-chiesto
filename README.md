@@ -28,6 +28,5 @@ mostrarlo sul proiettore si usa la scheda «Condividi».
 
 ## Stato
 
-Versione di lavoro, non ancora provata con una classe. I numeri di aiuto nella
-schermata finale e le domande di cura vanno confermati dai clinici e dagli
-psicologi del ciclo prima dell'uso con gli studenti.
+Versione di lavoro, non ancora provata con una classe. Le domande di cura vanno
+confermate dai clinici e dagli psicologi del ciclo prima dell'uso con gli studenti.

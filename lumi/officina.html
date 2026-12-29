@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<title>Officina LÖVE</title>
+<meta name="description" content="Per esercitarsi: codice Lua, sprite e musica, con il vero LÖVE che gira nel browser.">
+<meta property="og:title" content="Officina LÖVE">
+<meta property="og:description" content="Per esercitarsi: codice Lua, sprite e musica, con il vero LÖVE che gira nel browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%233a0b2b'/%3E%3Cpath d='M16 25C2 16 8 6 16 13c8-7 14 3 0 12z' fill='%23f2385a'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<link rel="stylesheet" href="cm/codemirror.css">
+<style>
+@font-face{font-family:Gabarito;src:url(gabarito.woff2) format("woff2");font-weight:400 900;font-display:swap}
+@font-face{font-family:Martian;src:url(martian.woff2) format("woff2");font-weight:100 800;font-display:swap}
+:root{color-scheme:light;--fuori:#ffb3c8;--alone:#ffd0dd;--dentro:#3a0b2b;--dentro2:#4b1439;--dentro3:#6d2a55;--rosso:#f2385a;--giallo:#ffe03d;--carta:#fff4ee;--rosa:#f3bfd0}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--dentro);color:var(--carta);font:500 16px/1.35 Gabarito,"Trebuchet MS",sans-serif;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden}
+button,select,input,a.b{font:600 16px/1.2 Gabarito,"Trebuchet MS",sans-serif;color:inherit;border:0}
+button,a.b{cursor:pointer;min-height:44px;border-radius:12px;padding:0 14px;background:var(--dentro3);color:var(--carta);text-decoration:none;display:inline-grid;place-items:center}
+button.si{background:var(--giallo);color:var(--dentro)}button.piatto,a.piatto{background:none;color:var(--rosa);padding:0 10px}
+:focus-visible{outline:3px solid var(--giallo);outline-offset:2px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#barra{display:flex;gap:8px;align-items:center;padding:8px 12px}
+#progetto{background:none;font-weight:800;font-size:19px;min-height:44px;max-width:46vw;border-radius:10px;text-overflow:ellipsis}#progetto option{color:#000}
+#barra .via{flex:1}
+#avvia{font-size:18px;padding:0 20px}
+main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);min-height:0}
+#sx{display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0}
+#schede{display:flex;align-items:end}#schede>button{flex:none;display:inline-flex;gap:5px;align-items:center;justify-content:center;white-space:nowrap;background:none;color:var(--rosa);font-weight:500;padding:0 12px}#schede>#piu{color:var(--giallo);font-weight:700}
+#file{display:flex;gap:4px;padding:0 0 0 12px;overflow-x:auto;scrollbar-width:none;flex:0 1 auto;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 24px),#0000);mask:linear-gradient(90deg,#000 calc(100% - 24px),#0000);padding-right:24px}#file::-webkit-scrollbar{display:none}
+#file button{flex:none;border-radius:12px 12px 0 0;background:none;color:var(--rosa);padding:0 12px;font-weight:500}
+#file button[aria-selected=true]{background:var(--dentro2);color:#fff;font-weight:700}
+#area{background:var(--dentro2);min-height:0;overflow:auto;position:relative}
+.CodeMirror{height:100%;background:var(--dentro2);color:#ffe3ec;font:500 14px/1.65 Martian,ui-monospace,monospace;letter-spacing:-.04em}
+.CodeMirror-gutters{background:var(--dentro2);border:0}.CodeMirror-linenumber{color:#9c6a86}.CodeMirror-cursor{border-left:2px solid var(--giallo)}
+.CodeMirror-activeline-background{background:#ffffff0d}.CodeMirror-selected,.CodeMirror-focused .CodeMirror-selected{background:#ffffff33!important}
+.cm-comment{color:#b98ca6!important}.cm-string{color:#ff9db5!important}.cm-number{color:#ffc58a!important}.cm-keyword{color:#d9a6ff!important}.cm-builtin{color:#8fd3ff!important}.cm-variable{color:#ffe3ec!important}.CodeMirror-matchingbracket{color:var(--giallo)!important;font-weight:800}
+.riga-rotta{background:#8d1638}
+#dx{background:var(--fuori);color:var(--dentro);display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0}
+#schermo{position:relative;display:grid;place-items:center;min-height:0;padding:14px}
+#schermo iframe{border:0;width:100%;height:100%;border-radius:12px;background:#1c0515}
+#invito{text-align:center;font-weight:700;font-size:22px;line-height:1.2;max-width:15em}#invito small{display:block;font-weight:500;font-size:16px;margin-top:8px}
+#console{background:var(--carta);max-height:32vh;overflow:auto;padding:12px 16px;font-size:16px}
+#console p{margin:0;overflow-wrap:anywhere}#console .r{font:500 13px/1.55 Martian,monospace}#console .e{font-weight:700;font-size:18px;color:#a3143a}#console .o{font:500 12px/1.5 Martian,monospace;color:#7d4a63;margin-top:4px}#console button{margin-top:8px;background:var(--dentro)}
+#viste{display:none}
+.pann{padding:14px 16px 24px;display:grid;gap:14px;align-content:start;max-width:760px}
+.fila{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.fila label{display:flex;gap:8px;align-items:center;min-height:44px}
+.pann input[type=range]{accent-color:var(--giallo);width:130px}.pann select{background:var(--dentro3);border-radius:10px;min-height:44px;padding:0 10px}.pann select option{color:#000}
+.scelto{background:var(--giallo)!important;color:var(--dentro)!important}
+canvas.pix{image-rendering:pixelated;touch-action:none;display:block}
+#quadro{background:repeating-conic-gradient(#5b2148 0 25%,#6d2a55 0 50%) 0 0/24px 24px;width:min(100%,416px);cursor:crosshair;border-radius:6px}
+#tavolozza{display:grid;grid-template-columns:repeat(8,minmax(0,40px));gap:4px}#tavolozza button{padding:0;min-height:40px;border-radius:8px}#tavolozza button[aria-pressed=true]{outline:3px solid #fff;outline-offset:1px}
+#strisce{display:flex;gap:8px;flex-wrap:wrap}#strisce button{padding:4px;height:auto}#strisce button[aria-pressed=true]{background:var(--giallo)}
+.usa{background:var(--dentro);border-radius:12px;padding:12px 14px}.usa pre{margin:0;font:500 13px/1.6 Martian,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#ffe3ec}.usa button{margin-top:10px}
+#griglia{display:grid;gap:3px;touch-action:none;user-select:none}#griglia button{min-height:0;height:26px;padding:0;border-radius:5px;background:var(--dentro3)}#griglia .q{background:#83406b}#griglia .su{background:var(--giallo)}#griglia .bat{background:#4d2a63}#griglia .bat.q{background:#603878}#griglia .bat.su{background:#8fd3ff}#griglia .ora{box-shadow:inset 0 0 0 2px #fff}#griglia span{font-size:13px;color:var(--rosa);align-self:center}
+dialog:focus-visible{outline:0}dialog{border:0;border-radius:20px;background:var(--carta);color:var(--dentro);padding:22px;width:min(92vw,460px)}dialog::backdrop{background:#1c0515cc}dialog h2{margin:0 0 12px;font-size:26px;line-height:1.1}dialog p{margin:0 0 12px}dialog .voci{display:grid;gap:8px}dialog .voci button{justify-items:start;text-align:left;padding:10px 14px;background:var(--alone);color:var(--dentro);height:auto}dialog .voci small{display:block;font-weight:500}dialog input{width:100%;min-height:48px;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 2px var(--dentro);padding:0 14px;color:var(--dentro)}dialog .fila{margin-top:14px;justify-content:flex-end}dialog button.piatto{color:var(--dentro)}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}#viste{display:flex;gap:4px;background:var(--dentro3);border-radius:12px;padding:3px}#viste button{min-height:40px;background:none;padding:0 14px}#viste button[aria-pressed=true]{background:var(--carta);color:var(--dentro)}body[data-vista=scrivi] #dx,body[data-vista=gioca] #sx{display:none}#progetto,#lab,.lungo{display:none}#barra{gap:8px;padding:8px}#menu{padding:0 6px}#avvia{padding:0 14px;min-width:84px}#piu{font-size:24px;min-width:44px}.CodeMirror{font-size:15px}}
+</style></head>
+<body data-vista="scrivi">
+<header id="barra">
+  <a class="b piatto" id="lab" href="index.html">‹ Lumi</a>
+  <select id="progetto" aria-label="Progetto"></select>
+  <button class="piatto" id="menu" aria-haspopup="dialog">Progetti</button>
+  <span class="via"></span>
+  <span id="viste"><button data-v="scrivi" aria-pressed="true">Scrivi</button><button data-v="gioca" aria-pressed="false">Gioca</button></span>
+  <button class="si" id="avvia" title="F5 oppure Ctrl + Invio">Avvia</button>
+</header>
+<main>
+  <section id="sx" aria-label="File del progetto"><div id="schede"><div id="file" role="tablist"></div><button id="piu" aria-label="Aggiungi un file">+<span class="lungo">Aggiungi</span></button><button id="cambia" aria-label="Rinomina, copia o elimina il file aperto">Nome…</button></div><div id="area"></div></section>
+  <section id="dx" aria-label="Il gioco"><div id="schermo"><p id="invito">Scrivi, poi tocca Avvia.<small>Qui gira il vero LÖVE.</small></p></div><div id="console" aria-live="polite" hidden></div></section>
+</main>
+<dialog id="dialogo" tabindex="-1"></dialog>
+<input type="file" id="apri" accept=".zip,.love,.lua,.png,.wav,.ogg,.mp3" hidden>
+<script src="cm/codemirror.js"></script><script src="cm/lua.js"></script><script src="cm/matchbrackets.js"></script><script src="cm/closebrackets.js"></script><script src="cm/active-line.js"></script>
+<script src="errori.js"></script><script src="arte.js"></script><script src="modelli.js"></script><script src="zip.js"></script><script src="officina.js"></script>
+</body></html>

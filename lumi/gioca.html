@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><title>LÖVE</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>html,body{margin:0;height:100%;background:#1c0515;overflow:hidden}body{display:grid;place-items:center}canvas{display:block;max-width:100vw;max-height:100vh;outline:0;visibility:hidden}#stato{position:absolute;inset:0;display:grid;place-items:center;color:#ffb3c8;font:600 17px/1.4 system-ui,sans-serif;text-align:center;padding:20px}</style></head>
+<body><div id="stato">Accendo LÖVE…</div><canvas id="canvas" tabindex="0" oncontextmenu="event.preventDefault()"></canvas>
+<script>
+// gioca.html · la finestra di LÖVE (il motore vero, love.js 11.4). Riceve i file dal laboratorio e li fa partire.
+const di = (tipo, x) => parent.postMessage({ da: "love", tipo, x }, "*"), stato = document.getElementById("stato"), canvas = document.getElementById("canvas");
+// una riga in cima a conf.lua: se il gioco si blocca in un ciclo infinito, lo ferma invece di congelare la pagina
+const GUARDIA = 'do local b,n,ok=os.clock(),0,false debug.sethook(function() if love and love.event and love.event.pump and not ok then ok=true local p=love.event.pump love.event.pump=function(...) b,n=os.clock(),0 return p(...) end end n=n+1 if n>3 and os.clock()-b>4 then b=os.clock()+1e9 error("ciclo infinito: il gioco non finisce mai questo giro",0) end end,"",1000000) end ';
+let partito = false;
+addEventListener("message", e => {
+  if (e.source !== parent || !e.data || !e.data.file || partito) return; partito = true;
+  const file = e.data.file, conf = file.find(f => f.nome === "conf.lua"), enc = new TextEncoder();
+  const righe = [];
+  const riga = t => { di("riga", String(t)); };
+  window.Module = { arguments: ["./"], INITIAL_MEMORY: 134217728, canvas, print: riga, printErr: t => { if (!/^(warning|Cannot enlarge|Calling stub)/i.test(t)) di("avviso", String(t)); }, setStatus() {}, totalDependencies: 0,
+    monitorRunDependencies(n) { this.totalDependencies = Math.max(this.totalDependencies, n); if (!n) { stato.hidden = true; stato.style.display = "none"; canvas.style.visibility = "visible"; canvas.focus(); di("partito"); } },
+    onAbort: t => di("rotto", String(t)),
+    preRun: [() => {
+      for (const f of file) { const p = f.nome.split("/"), n = p.pop(); if (p.length) Module.FS_createPath("/", p.join("/"), true, true); if (f !== conf) Module.FS_createDataFile("/" + p.join("/"), n, f.dati, true, true, true); }
+      const c = new Uint8Array([...enc.encode(GUARDIA), ...(conf ? conf.dati : [])]); Module.FS_createDataFile("/", "conf.lua", c, true, true, true);
+    }] };
+  const s = document.createElement("script"); s.src = "engine/love.js"; s.onload = () => { try { const q = Love(window.Module); q && q.catch && q.catch(x => di("rotto", String(x))); } catch (x) { di("rotto", String(x)); } }; s.onerror = () => { stato.textContent = "Non riesco a scaricare LÖVE. C'è rete?"; }; document.body.append(s);
+});
+addEventListener("pointerdown", () => canvas.focus());
+addEventListener("keydown", e => { if (e.key === "F5" || (e.ctrlKey && e.key === "Enter")) { e.preventDefault(); di("rilancia"); } else if ([" ", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) e.preventDefault(); }, true);
+di("pronto");
+</script></body></html>

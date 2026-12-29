@@ -1,0 +1,9 @@
+Smonta Lumi usa questi componenti di altri, con le loro licenze:
+
+LÖVE 11.4 (https://love2d.org), licenza zlib,
+  compilato per il web con love.js (https://github.com/Davidobot/love.js), licenza MIT.
+  In engine/love.js sono corrette tre chiamate dell'audio: love.audio.stop()
+  senza argomenti bloccava il gioco.
+Fengari e fengari-web (https://fengari.io), licenza MIT: Lua dentro le lezioni.
+CodeMirror 5 (https://codemirror.net/5), licenza MIT: l'editor dell'Officina.
+Gabarito e Martian Mono, SIL Open Font License 1.1: i caratteri.

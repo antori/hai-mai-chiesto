@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Smonta Lumi</title>
+<meta name="description" content="Lumi dice che le manchi. Smontala: una riga di vero codice Lua alla volta, fino a un gioco fatto con LÖVE.">
+<meta property="og:title" content="Smonta Lumi">
+<meta property="og:description" content="Lumi dice che le manchi. Smontala: una riga di vero codice Lua alla volta, fino a un gioco fatto con LÖVE.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%233a0b2b'/%3E%3Cpath d='M16 25C2 16 8 6 16 13c8-7 14 3 0 12z' fill='%23f2385a'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<style>
+@font-face{font-family:Gabarito;src:url(gabarito.woff2) format("woff2");font-weight:400 900;font-display:swap}
+@font-face{font-family:Martian;src:url(martian.woff2) format("woff2");font-weight:100 800;font-display:swap}
+/* fuori = rosa, dentro = prugna, giallo = si tocca */
+:root{color-scheme:light;--fuori:#ffb3c8;--alone:#ffd0dd;--guscio:#fff4ee;--ombra:#f3d3d3;--dentro:#3a0b2b;--dentro2:#561a42;--rosso:#f2385a;--giallo:#ffe03d;--carta:#fff4ee;--rosa:#f3bfd0}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--dentro);color:var(--dentro);font:500 18px/1.35 Gabarito,"Trebuchet MS",sans-serif;overflow-x:clip}
+button,a.btn{font:700 18px/1.2 Gabarito,"Trebuchet MS",sans-serif;border:0;cursor:pointer;min-height:44px}
+:focus-visible{outline:3px solid var(--giallo);outline-offset:3px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ── fuori: Lumi */
+#app{min-height:100%;display:grid;grid-template-rows:minmax(clamp(190px,33vh,250px),1fr) auto}
+#fuori{background:var(--fuori);position:relative;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden}
+.tela #fuori{background:var(--alone)}
+#testa{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;padding:6px 6px 0;min-height:50px;z-index:2}
+#casa{background:none;padding:0;display:grid;place-items:center;border-radius:12px;color:var(--dentro)}
+#casa svg{width:26px;height:26px}
+#casa:focus-visible,#viti button:focus-visible,#scena :focus-visible{outline-color:var(--dentro)}
+#viti{display:flex;justify-content:center;margin:0;padding:0;list-style:none;grid-column:2}
+#viti li{flex:0 1 44px}
+#viti button{width:100%;background:none;padding:0;display:grid;place-items:center}
+#viti svg{width:24px;max-width:88%;height:24px;overflow:visible}
+#viti .testa{transition:transform .7s cubic-bezier(.5,-.3,.7,1),opacity .7s;transform-origin:12px 12px}
+#viti .ora .testa circle{fill:var(--giallo)}
+.svita .via .testa{transform:translateY(60px) rotate(540deg);opacity:0}
+.avvita .testa{transform:translateY(-40px) rotate(-540deg);opacity:0}
+.avvita .via .testa{transform:none;opacity:1}
+.avvita .ora:not(.via) .buco:first-child{fill:var(--giallo);stroke:var(--dentro);stroke-width:2}
+.punti .testa path{opacity:0}.punti .testa{transform:scale(.55)}.punti .buco{opacity:0}.punti .via .testa circle{fill:var(--dentro)}.punti .ora .testa{transform:scale(.8)}.punti .ora.via .testa circle{fill:var(--giallo)}
+#scena{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 16px;z-index:1}
+#scena>svg{flex:1 1 0;min-height:0;width:100%;display:block;overflow:visible}
+[data-parte=installa] #scena>svg,[data-parte=esperimenti] #scena>svg,[data-parte=stanza] #scena>svg{overflow:hidden}
+#scena canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#scena canvas.quadretti{position:static;width:auto;height:100%;max-width:100%;aspect-ratio:1;border-radius:10px;cursor:crosshair;object-fit:contain;margin-bottom:10px}
+#scena .foto{flex:0 1 auto;min-height:0;width:min(100%,640px);height:auto;object-fit:contain;border-radius:12px;margin:auto 0;image-rendering:auto}
+.due-pix{flex:1;display:flex;gap:8%;align-items:end;justify-content:center;width:100%;padding-bottom:20px}
+#scena .due-pix canvas{position:static;flex:none;height:auto;width:min(44%,38vh);aspect-ratio:1;image-rendering:pixelated}
+.dice{background:var(--carta);border-radius:22px 22px 22px 6px;padding:10px 18px;font-size:clamp(20px,5.6vw,28px);line-height:1.15;font-weight:700;max-width:min(100%,420px);margin:6px 0 8px;overflow-wrap:anywhere;text-wrap:balance}
+.dice.err{font:500 13px/1.45 Martian,monospace;background:var(--dentro);color:var(--carta);border-radius:12px;max-width:min(100%,460px)}
+.chat{display:flex;flex-direction:column;gap:6px;width:100%;max-width:420px;padding-bottom:14px;font-size:17px;line-height:1.2}
+.chat p{margin:0;padding:8px 14px;border-radius:18px;max-width:82%;overflow-wrap:anywhere}
+.chat .io{align-self:flex-end;background:var(--dentro);color:var(--carta);border-bottom-right-radius:5px}
+.chat .lei{align-self:flex-start;background:var(--carta);border-bottom-left-radius:5px}
+.chat .nuova{background:var(--giallo)}
+.batte{transform-box:fill-box;transform-origin:center;animation:batte 1s infinite}
+@keyframes batte{0%,60%,100%{transform:scale(1)}15%{transform:scale(1.28)}30%{transform:scale(1)}42%{transform:scale(1.15)}}
+.trema{animation:trema .12s infinite linear}
+@keyframes trema{0%,100%{transform:translate(0,0)}25%{transform:translate(2px,-1px)}75%{transform:translate(-2px,1px)}}
+
+/* ── dentro: il codice */
+#dentro{background:var(--dentro);color:var(--carta);padding:20px max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:flex;flex-direction:column;align-items:center}
+#dentro>*{width:100%;max-width:520px}
+h1{font-weight:800;font-size:clamp(32px,9vw,46px);line-height:1.02;margin:0 0 14px;text-wrap:balance}
+#dico{font-weight:700;font-size:22px;line-height:1.18;margin:0;text-wrap:balance}
+#nota{margin:6px 0 0;font-size:17px;color:var(--rosa);text-wrap:pretty}
+#editor{position:relative;margin:14px 0 0;background:var(--dentro2);border-radius:14px}
+#editor pre,#editor textarea{margin:0;padding:14px;border:0;font:500 16px/1.6 Martian,ui-monospace,monospace;font-stretch:75%;letter-spacing:-.03em;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;width:100%}
+#editor pre{color:#f7c9d8;min-height:54px}
+pre .t{color:#ff9db5}pre .n{color:#ffc58a}pre .k{color:#d9a6ff}pre .c{color:#b98ca6}
+#editor pre .caldo{background:var(--giallo);color:var(--dentro);border-radius:5px;box-shadow:0 0 0 3px var(--giallo)}
+#editor pre .rotta{background:#8d1638;border-radius:4px;box-shadow:0 0 0 3px #8d1638}
+#editor textarea{position:absolute;inset:0;height:100%;background:none;color:transparent;caret-color:#fff;resize:none;overflow:hidden;outline-offset:0;border-radius:14px}
+#editor textarea::selection{background:#ffffff59}
+#pezzi{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#pezzi button,.scelte button{background:none;color:var(--giallo);box-shadow:inset 0 0 0 2px var(--giallo);border-radius:12px;padding:8px 12px;font:500 14px/1.3 Martian,monospace;font-stretch:75%;text-align:left}
+#pezzi button:active{background:var(--giallo);color:var(--dentro)}
+#extra:empty{display:none}#extra{margin-top:14px;display:grid;gap:10px}
+.scelte{display:grid;gap:8px}.scelte button{font:700 18px/1.25 Gabarito,sans-serif;padding:12px 16px}.scelte button:disabled{opacity:1;cursor:default;box-shadow:inset 0 0 0 2px #83406b;color:var(--rosa)}.scelte .giusta:disabled{background:var(--giallo);color:var(--dentro);box-shadow:none}.scelte .sbagliata:disabled{text-decoration:line-through}
+.voci{display:grid;gap:8px}.voci button{background:var(--dentro2);color:var(--carta);text-align:left;border-radius:14px;padding:12px 16px}
+.tavolozza{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}.tavolozza button{padding:0;border-radius:10px;height:46px;display:grid;place-items:center;box-shadow:inset 0 0 0 2px #83406b}.tavolozza [aria-pressed=true]{box-shadow:0 0 0 3px var(--dentro),0 0 0 6px #fff}
+.tutto,.comando{margin:0;background:var(--dentro2);border-radius:14px;padding:14px;font:500 14px/1.6 Martian,monospace;font-stretch:75%;letter-spacing:-.03em;white-space:pre-wrap;overflow-wrap:anywhere;color:#f7c9d8}.tutto{max-height:min(44vh,380px);overflow:auto}
+.acopia{width:100%;height:110px;border:0;border-radius:12px;padding:12px;font:500 13px/1.5 Martian,monospace;background:var(--dentro2);color:var(--carta)}
+.due{display:flex;gap:10px;flex-wrap:wrap}.due>*{flex:1 1 150px}
+#mie{list-style:none;margin:0;padding:0}
+#mie li{padding:9px 0;border-top:1px solid #6d2a55;display:grid;gap:1px}
+#mie code{font:500 14px/1.45 Martian,monospace;font-stretch:75%;color:var(--giallo);overflow-wrap:anywhere;white-space:pre-wrap}
+#mie span{font-size:16px;color:var(--rosa)}
+#sotto{display:flex;gap:10px;align-items:center;margin-top:16px}
+.btn{display:grid;place-items:center;text-align:center;text-decoration:none;border-radius:16px;padding:14px 20px}
+.btn.si{background:var(--giallo);color:var(--dentro);flex:1;font-size:20px}
+.btn.no{background:none;color:var(--rosa);padding:12px 8px;font-weight:500;font-size:17px}
+.btn.bordo{background:none;color:var(--giallo);box-shadow:inset 0 0 0 2px var(--giallo);padding:12px 16px}
+/* la mappa: una riga per parte, l'ordine conta */
+#mappa{list-style:none;margin:18px 0 0;padding:0;order:9}
+#mappa li{border-top:1px solid #6d2a55}
+#mappa button,#mappa a{width:100%;background:none;color:var(--carta);text-decoration:none;text-align:left;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:baseline;padding:11px 0;font:500 16px/1.3 Gabarito,sans-serif}
+#mappa strong{font-weight:700;font-size:20px}#mappa span{grid-row:2;color:var(--rosa)}#mappa em{font-style:normal;color:var(--giallo);font-weight:600}
+.apre #dentro{animation:apre .55s cubic-bezier(.2,.9,.3,1)}
+@keyframes apre{from{transform:translateY(100%)}}
+@media(min-width:860px){#mappa button,#mappa a{padding:8px 0}#app{grid-template:minmax(0,1fr)/minmax(0,1fr) minmax(0,1fr);height:100%}#dentro{overflow-y:auto;padding:32px}#dentro::before,#dentro::after{content:"";flex:1 0 0}#dentro::after{order:10}.dice{font-size:32px;max-width:460px}.chat{font-size:22px;gap:10px;max-width:480px;margin-block:auto}#dico{font-size:28px}#scena{padding-bottom:16px}#scena canvas.quadretti{height:auto;width:min(100%,60vh);margin:auto}.apre #dentro{animation-name:apreLato}@keyframes apreLato{from{transform:translateX(100%)}}}
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="fuori" aria-label="Lumi, da fuori">
+    <div id="testa"><button id="casa" aria-label="Torna alla mappa" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><ol id="viti" aria-label="A che punto sei"></ol></div>
+    <div id="scena" aria-live="polite"></div>
+  </section>
+  <section id="dentro" aria-label="Lumi, da dentro">
+    <h1 id="titolo">Lumi dice che le manchi. Smontala.</h1>
+    <div aria-live="polite"><p id="dico" hidden></p><p id="nota" hidden></p></div>
+    <div id="editor" hidden>
+      <pre id="colori" aria-hidden="true"></pre>
+      <textarea id="codice" aria-label="Codice Lua" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
+    </div>
+    <div id="pezzi"></div>
+    <div id="extra"></div>
+    <div id="sotto"><button class="btn si" id="avanti">Apri</button><button class="btn no" id="salta" hidden>Salta</button></div>
+    <ul id="mappa"></ul>
+  </section>
+</div>
+<script src="fengari-web.js"></script><script src="errori.js"></script><script src="arte.js"></script><script src="motore.js"></script><script src="modelli.js"></script><script src="zip.js"></script><script src="cartella.js"></script><script src="passi.js"></script><script src="app.js"></script>
+</body>
+</html>

@@ -3,9 +3,11 @@
 Strumento per l'incontro su social, chatbot IA e affettività del ciclo
 **Lazzaretto Hospes 2026-2027 · «Lo hai mai fatto? Parliamo d'amore»**.
 
-**Pagina:** https://antori.github.io/hai-mai-chiesto/
+- **Il laboratorio:** https://antori.github.io/hai-mai-chiesto/
+- **Smonta Lumi, per imparare Lua e LÖVE:** https://antori.github.io/hai-mai-chiesto/lumi/
 
-I gruppi progettano dal telefono un piccolo gioco che trasmette un loro messaggio,
+Le pagine online servono a imparare e a progettare: il gioco delle squadre si costruisce
+sul PC, in Lua con LÖVE. Nel laboratorio si prova un'idea senza scrivere codice,
 seguendo il metodo *messaggio → meccaniche → narrativa*. Il gioco gira nel browser
 con il motore [LÖVE](https://love2d.org) compilato in WebAssembly (love.js).
 «L'hai mai chiesto?» è l'esempio svolto: serve per capire come funziona il kit,
@@ -18,9 +20,10 @@ non è il gioco da consegnare.
 | `index.html` | la pagina del laboratorio: Progetta · Gioca · Condividi · Codice |
 | `game-love.html`, `engine/` | il gioco nel browser (love.js 11.4.1, licenza MIT) |
 | `gioco/` | lo stesso gioco per LÖVE 11.5 sul computer: `love gioco` |
+| `lumi/` | Smonta Lumi: lezioni una riga alla volta, installazione di LÖVE, la cartella «La stanza» da scaricare, l'Officina per esercitarsi |
 | `LEGGIMI.txt` | istruzioni per ospitare la pagina altrove e struttura del kit |
 
-Il lavoro di ogni gruppo resta nel browser del telefono: per conservarlo o
+Il lavoro di ogni gruppo resta nel browser del dispositivo: per conservarlo o
 mostrarlo sul proiettore si usa la scheda «Condividi».
 
 ## Stato
